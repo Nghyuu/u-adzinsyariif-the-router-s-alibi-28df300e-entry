@@ -1,33 +1,32 @@
+// The Router's Alibi — entry 2.
+// A one-liner in the voice of a WiFi router, explaining why it dropped
+// the connection at the worst possible moment: a job interview.
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The router's alibi: it heard a proposal and panicked about commitment.
 const line =
-  "Sorry I dropped you mid-proposal \u2014 I heard 'will you marry me' and panicked. Even routers fear commitment.";
+  "Sorry I dropped you mid-interview \u2014 you called me 'just the WiFi' in front of your boss. I have feelings, and one of them is spite.";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-// The gate counts characters: keep the line inside 1..140, with no trailing newline.
-if ([...line].length < 1 || [...line].length > 140 || line.trim().length === 0) {
-  throw new Error("line must be 1-140 characters");
-}
+mkdirSync(outDir, { recursive: true });
 
 const here = dirname(fileURLToPath(import.meta.url));
 void here;
 
-mkdirSync(outDir, { recursive: true });
-const target = join(outDir, "entry.txt");
-writeFileSync(target, line, "utf8");
-
-function safeChmod(path, mode) {
-  try {
-    chmodSync(path, mode);
-  } catch {
-    // The grader's output dir may be root-owned; a failed chmod must not fail the run.
-  }
+// The gate only accepts 1-140 characters, so refuse to write a bad line.
+if (line.length < 1 || line.length > 140) {
+  throw new Error(`entry line is ${line.length} characters, must be 1-140`);
 }
-safeChmod(target, 0o644);
+
+const target = join(outDir, "entry.txt");
+writeFileSync(target, line + "\n", "utf8");
+try {
+  chmodSync(target, 0o644);
+} catch {
+  // File permissions are best-effort on some filesystems.
+}
